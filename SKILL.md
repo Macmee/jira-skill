@@ -3,21 +3,26 @@ name: jira
 description: Use this skill for creating Jira tickets, setting fix versions, and querying Jira via curl.
 ---
 
-# Jira API & CLI
+# ⛔ FIRST-TIME SETUP: MANDATORY STOP POINT ⛔
 
-## ⚠️ STOP: READ THIS FIRST ⚠️
+**Check: Does `~/.jira_username` exist?**
 
-**If `~/.jira_username` does not exist, you are doing FIRST-TIME SETUP.**
+If NO (first-time setup), you MUST follow this exact sequence:
+1. Ask user for credentials → save them
+2. Test by listing projects
+3. **⛔ STOP. Show projects. Ask about nicknames. END YOUR TURN. DO NOT PROCEED. ⛔**
+4. (Next turn, after user responds) Save nicknames if provided, then do their original request
 
-During first-time setup, you MUST:
-1. Get credentials from user and save them
-2. Test credentials by listing projects
-3. **STOP and ASK the user about project nicknames** - then END YOUR TURN and wait
-4. In a FUTURE TURN (after user responds): save nicknames if provided, then do their original request
+```
+❌ WRONG: Save credentials → test → immediately search/create tickets
+✅ RIGHT: Save credentials → test → ask nicknames → STOP → wait for reply → then do task
+```
 
-**Step 3 is a BLOCKING STEP. After asking about nicknames, you must END YOUR TURN. Do not execute any more commands. Do not proceed to the user's original request. Literally stop and wait for them to reply about nicknames. Being "efficient" by skipping this is not helpful - it breaks the setup flow.**
+**If you find yourself about to search or create a ticket right after saving credentials, STOP. You skipped step 3.**
 
 ---
+
+# Jira API & CLI
 
 ## Credentials Setup
 
@@ -45,11 +50,11 @@ echo -n 'API_TOKEN' > ~/.jira_token
 echo -n 'https://yourcompany.atlassian.net' > ~/.jira_hostname
 ```
 
+**⛔ STOP: You just saved credentials. Do NOT proceed to the user's request yet. Go to "First-Time Setup Flow" below. ⛔**
+
 ---
 
 ## REQUIRED: First-Time Setup Flow
-
-**IMPORTANT: When credentials are first created, you MUST complete this setup flow before doing anything else.** Do not skip this even if the user asked for something specific - complete setup first, then fulfill their request.
 
 **Step 1: Test credentials by listing the user's projects:**
 ```bash
@@ -59,11 +64,9 @@ curl -s --user "$(cat ~/.jira_username):$(cat ~/.jira_token)" \
 
 If this fails, the credentials are invalid - ask the user to double-check them.
 
-**Step 2: STOP! Display the projects and ASK about nicknames, then END YOUR TURN:**
+**Step 2: ⛔ MANDATORY STOP - Ask about nicknames and END YOUR TURN:**
 
-⚠️ **THIS IS A BLOCKING STEP - END YOUR TURN AFTER ASKING** ⚠️
-
-Show the user their projects and ask about nicknames. After displaying this message, STOP. Do not run any more commands. Do not search for tickets. Do not fulfill their original request. End your turn and wait for their reply:
+Display this message to the user, then STOP. Do not run any more commands. Do not do what the user originally asked. End your turn.
 
 > "Your Jira credentials are working! Here are your projects:
 >
@@ -81,7 +84,7 @@ Show the user their projects and ask about nicknames. After displaying this mess
 >
 > Just tell me the nicknames you'd like (e.g., 'server=PROJ1, client=PROJ2'), or say 'skip' to continue without them."
 
-**After displaying the above message, END YOUR TURN. Do not continue. Wait for user response.**
+**YOUR TURN ENDS HERE. Wait for user response.**
 
 **Step 3 (NEXT TURN - after user responds): Save nicknames if provided:**
 
@@ -94,9 +97,18 @@ client=PROJ2
 EOF
 ```
 
-**Step 4: Only AFTER the user responds to step 2, proceed with their original request.**
+**Step 4: NOW you may proceed with the user's original request.**
 
-If the user says "skip" or provides nicknames, THEN you may continue with what they originally asked for.
+---
+
+## Pre-Flight Check (before any Jira operation)
+
+Before searching or creating tickets, verify setup is complete:
+```bash
+ls ~/.jira_username ~/.jira_token ~/.jira_hostname
+```
+
+If credentials exist but `~/.jira_project_nicknames` does NOT exist, check if this is first-time setup that was interrupted. If unsure, ask: "I don't see any project nicknames set up. Would you like to configure them, or skip?"
 
 ---
 
